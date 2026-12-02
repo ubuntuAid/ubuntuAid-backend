@@ -10,7 +10,7 @@
  */
 
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
-const { practiceAreas, guides, guideText } = require('./seed-data');
+const { practiceAreas, legacyAreas, guides, guideText } = require('./seed-data');
 
 const LOCALES = ['en', 'fr', 'sw', 'ar'];
 
@@ -32,6 +32,47 @@ async function ensure(strapi, uid, slug, dataFor, shared = {}) {
   return { documentId, added };
 }
 
+/**
+ * Moves demo providers off the practice areas the v4 migration created, then
+ * deletes those. An area still used by anything else is kept and reported.
+ */
+async function mergeLegacyAreas(strapi, areas) {
+  const areaDocuments = strapi.documents('api::practice-area.practice-area');
+  const providers = strapi.documents('api::provider.provider');
+
+  for (const [oldSlug, slug] of Object.entries(legacyAreas)) {
+    const old = await areaDocuments.findFirst({ locale: 'en', filters: { slug: oldSlug } });
+    if (!old) continue;
+    const { documentId } = old;
+
+    const demo = await providers.findMany({
+      filters: { practiceAreas: { documentId }, isDemo: true },
+    });
+    for (const provider of demo) {
+      await providers.update({
+        documentId: provider.documentId,
+        data: { practiceAreas: { disconnect: [documentId], connect: [areas[slug]] } },
+      });
+      await providers.publish({ documentId: provider.documentId });
+    }
+
+    const uses = await Promise.all(
+      [
+        ['api::provider.provider', 'practiceAreas'],
+        ['api::legal-guide.legal-guide', 'practiceArea'],
+        ['api::help-request.help-request', 'practiceArea'],
+      ].map(([uid, field]) => strapi.documents(uid).count({ filters: { [field]: { documentId } } }))
+    );
+    const remaining = uses.reduce((sum, n) => sum + n, 0);
+    if (remaining) {
+      console.log(`practice area "${oldSlug}" kept: still used ${remaining} time(s)`);
+      continue;
+    }
+    await areaDocuments.delete({ documentId, locale: '*' });
+    console.log(`practice area "${oldSlug}" merged into "${slug}"`);
+  }
+}
+
 async function main() {
   const strapi = await createStrapi(await compileStrapi()).load();
   strapi.log.level = 'warn';
@@ -46,6 +87,7 @@ async function main() {
       added += result.added;
     }
     console.log(`practice areas: ${added} locale entries added`);
+    await mergeLegacyAreas(strapi, areas);
 
     added = 0;
     for (const { slug, area, titles } of guides) {

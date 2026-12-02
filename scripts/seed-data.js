@@ -12,6 +12,9 @@ const practiceAreas = {
   detention: { en: 'Arrest and detention', fr: 'Arrestation et détention', sw: 'Kukamatwa na kuzuiliwa', ar: 'التوقيف والاحتجاز' },
 };
 
+// Slugs the v4 migration used to create, and what replaced them.
+const legacyAreas = { immigration: 'immigration-asylum', children: 'family-children' };
+
 const guides = [
   {
     slug: 'sample-asylum-registration',
@@ -47,4 +50,4 @@ function guideText(locale, title) {
   };
 }
 
-module.exports = { practiceAreas, guides, guideText };
+module.exports = { practiceAreas, legacyAreas, guides, guideText };

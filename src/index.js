@@ -1,6 +1,11 @@
 'use strict';
 
-const { ensureProviderRole, ensurePartnerAdminRole, grant } = require('./roles');
+const {
+  ensureUserRoles,
+  ensurePartnerAdminRole,
+  revokeCoreHelpRequestAccess,
+  grant,
+} = require('./roles');
 
 const LOCALES = [
   { code: 'en', name: 'English (en)' },
@@ -36,7 +41,8 @@ module.exports = {
   async bootstrap({ strapi }) {
     await ensureLocales(strapi);
     await ensurePublicPermissions(strapi);
-    await ensureProviderRole(strapi);
+    await ensureUserRoles(strapi);
+    await revokeCoreHelpRequestAccess(strapi);
     await ensurePartnerAdminRole(strapi);
   },
 };

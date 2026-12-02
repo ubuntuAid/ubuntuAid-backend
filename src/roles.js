@@ -2,10 +2,10 @@
 
 // Roles are defined here so every environment gets the same ones.
 //
-// Neither role can read help requests or reviews. Strapi permissions are per
-// content type, so granting them would expose every record: "only mine / my
-// organisation's" needs scoped controllers and a user <-> provider/organisation
-// link first (Phase 2).
+// Help requests are only reachable through the my-help-request controller, which
+// filters by the signed-in user's provider profile or organisation. Never grant a
+// core help-request action to any role: Strapi permissions cover every record.
+// Neither role can read reviews.
 
 /** Users & Permissions role: provider accounts that sign in to the web app. */
 const PROVIDER_ROLE = {
@@ -14,13 +14,22 @@ const PROVIDER_ROLE = {
   description: 'Pro bono lawyers, paralegals and legal aid organisations.',
 };
 
-const PROVIDER_ACTIONS = [
+/** Users & Permissions role: partner organisation staff reading their requests. */
+const PARTNER_USER_ROLE = {
+  type: 'partner',
+  name: 'Partner admin',
+  description: 'Staff of a partner organisation. Sees its help requests.',
+};
+
+const SIGNED_IN_ACTIONS = [
   ...['practice-area', 'provider', 'legal-guide'].flatMap((name) =>
     ['find', 'findOne'].map((action) => `api::${name}.${name}.${action}`)
   ),
   ...['user.me', 'auth.logout', 'auth.refresh', 'auth.changePassword'].map(
     (action) => `plugin::users-permissions.${action}`
   ),
+  'api::help-request.my-help-request.find',
+  'api::help-request.my-help-request.findOne',
 ];
 
 /** Admin panel role: NGO staff. */
@@ -45,12 +54,23 @@ const PROVIDER_VERIFICATION_FIELDS = ['verified', 'verifiedBy', 'verifiedAt'];
 
 const PARTNER_ADMIN_MEDIA = ['plugin::upload.read', 'plugin::upload.assets.create'];
 
-async function ensureProviderRole(strapi) {
+async function ensureUserRoles(strapi) {
   const roles = strapi.db.query('plugin::users-permissions.role');
-  const role =
-    (await roles.findOne({ where: { type: PROVIDER_ROLE.type } })) ??
-    (await roles.create({ data: PROVIDER_ROLE }));
-  await grant(strapi, role, PROVIDER_ACTIONS);
+  for (const definition of [PROVIDER_ROLE, PARTNER_USER_ROLE]) {
+    const role =
+      (await roles.findOne({ where: { type: definition.type } })) ??
+      (await roles.create({ data: definition }));
+    await grant(strapi, role, SIGNED_IN_ACTIONS);
+  }
+}
+
+/** Removes core help-request permissions, e.g. ones ticked by hand in the admin. */
+async function revokeCoreHelpRequestAccess(strapi) {
+  const permissions = strapi.db.query('plugin::users-permissions.permission');
+  const granted = await permissions.findMany({
+    where: { action: { $startsWith: 'api::help-request.help-request.' } },
+  });
+  for (const { id } of granted) await permissions.delete({ where: { id } });
 }
 
 /** Adds any missing Users & Permissions actions to a role. */
@@ -92,4 +112,4 @@ async function ensurePartnerAdminRole(strapi) {
   await roles.assignPermissions(role.id, permissions);
 }
 
-module.exports = { ensureProviderRole, ensurePartnerAdminRole, grant };
+module.exports = { ensureUserRoles, ensurePartnerAdminRole, revokeCoreHelpRequestAccess, grant };

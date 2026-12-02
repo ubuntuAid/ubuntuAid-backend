@@ -12,6 +12,7 @@ const path = require('path');
 const { parseArgs } = require('util');
 const Database = require('better-sqlite3');
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
+const { practiceAreas, legacyAreas } = require('./seed-data');
 
 const { values: args } = parseArgs({
   options: {
@@ -87,9 +88,9 @@ function section(lawyerId, [table, singular, map]) {
 
 async function practiceArea(strapi, name) {
   const documents = strapi.documents('api::practice-area.practice-area');
-  const slug = slugify(name);
+  const slug = legacyAreas[slugify(name)] ?? slugify(name);
   const existing = await documents.findFirst({ filters: { slug } });
-  return (existing ?? (await documents.create({ data: { name, slug } }))).documentId;
+  return (existing ?? (await documents.create({ data: { name: practiceAreas[slug]?.en ?? name, slug } }))).documentId;
 }
 
 async function uploadPhoto(strapi, lawyerId) {

@@ -23,6 +23,23 @@ npm run seed   # practice areas + 3 placeholder guides (en, fr, sw, ar), as draf
 
 The guides contain no legal advice. Do not publish them without legal review.
 
+## Who can read help requests
+
+Signed-in users read them only at `GET /api/my/help-requests` (and `/:documentId`):
+
+- role `Provider`: requests assigned to the user's `providerProfile`;
+- role `Partner admin` (Users & Permissions): requests of the user's `organisation`,
+  without contact details.
+
+A super admin sets the role and the link on each user in the admin panel. There are
+no core REST routes for help requests. Never add them or grant them to a role.
+
+## Tests
+
+```bash
+npm test   # boots Strapi against a throwaway database, .tmp/test.db
+```
+
 ## Bring over the v4 placeholder data
 
 Stop the server first, then:
