@@ -866,6 +866,13 @@ export interface ApiProviderProvider extends Struct.CollectionTypeSchema {
           localized: true;
         };
       }>;
+    consentToChecksAt: Schema.Attribute.DateTime &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
