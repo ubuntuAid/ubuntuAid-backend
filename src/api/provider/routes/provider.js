@@ -2,4 +2,8 @@
 
 const { createCoreRouter } = require('@strapi/strapi').factories;
 
-module.exports = createCoreRouter('api::provider.provider');
+const publishedOnly = { middlewares: ['global::published-only'] };
+
+module.exports = createCoreRouter('api::provider.provider', {
+  config: { find: publishedOnly, findOne: publishedOnly },
+});

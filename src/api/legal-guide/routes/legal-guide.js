@@ -2,4 +2,8 @@
 
 const { createCoreRouter } = require('@strapi/strapi').factories;
 
-module.exports = createCoreRouter('api::legal-guide.legal-guide');
+const publishedOnly = { middlewares: ['global::published-only'] };
+
+module.exports = createCoreRouter('api::legal-guide.legal-guide', {
+  config: { find: publishedOnly, findOne: publishedOnly },
+});

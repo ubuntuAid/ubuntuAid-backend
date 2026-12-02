@@ -36,13 +36,9 @@ const all = (sql, ...params) => v4.prepare(sql).all(...params);
 const text = (value) => (value === null || value === undefined ? null : String(value).trim() || null);
 const join = (...parts) => parts.map(text).filter(Boolean).join(' - ') || null;
 
-/** Ugandan national numbers to E.164. Anything unrecognised is dropped. */
-function toE164(value) {
-  const digits = String(value ?? '').replace(/\D/g, '');
-  if (/^256\d{9}$/.test(digits)) return `+${digits}`;
-  if (/^0?\d{9}$/.test(digits)) return `+256${digits.slice(-9)}`;
-  return null;
-}
+// Shown instead of the v4 filler text. Demo phone numbers are never copied.
+const DEMO_BIO = 'Demo profile. This is sample data, not a real provider.';
+const demoBio = (value) => (!text(value) || /lorem ipsum/i.test(value) ? DEMO_BIO : text(value));
 
 function toEmail(value) {
   if (!value) return null;
@@ -121,16 +117,26 @@ async function uploadPhoto(strapi, lawyerId) {
   return uploaded.id;
 }
 
+/** Fixes records made by earlier runs. Only touches demo records that need it. */
+async function cleanDemoProvider(documents, { documentId, isDemo, phone, bio }) {
+  if (!isDemo || (!phone && demoBio(bio) === bio)) return false;
+  await documents.update({ documentId, data: { phone: null, bio: demoBio(bio) } });
+  await documents.publish({ documentId });
+  return true;
+}
+
 async function migrateProviders(strapi) {
   const documents = strapi.documents('api::provider.provider');
   const ids = new Map();
   let created = 0;
+  let cleaned = 0;
 
   for (const lawyer of all('SELECT * FROM lawyers ORDER BY id')) {
     const legacyId = `lawyer:${lawyer.id}`;
     const existing = await documents.findFirst({ filters: { legacyId } });
     if (existing) {
       ids.set(lawyer.id, existing.documentId);
+      if (await cleanDemoProvider(documents, existing)) cleaned += 1;
       continue;
     }
 
@@ -143,10 +149,10 @@ async function migrateProviders(strapi) {
       name,
       slug: `${slugify(name) || 'provider'}-demo-${lawyer.id}`,
       type: 'lawyer',
-      bio: text(lawyer.caption),
+      bio: demoBio(lawyer.caption),
       practiceAreas: area ? [await practiceArea(strapi, area)] : [],
       locations: district ? [{ district, country: 'UG' }] : [],
-      phone: toE164(lawyer.phone),
+      phone: null,
       email: toEmail(lawyer.message),
       barNumber: text(lawyer.license),
       acceptsProBono: false,
@@ -163,7 +169,7 @@ async function migrateProviders(strapi) {
     ids.set(lawyer.id, document.documentId);
     created += 1;
   }
-  console.log(`providers: ${created} created, ${ids.size - created} already there`);
+  console.log(`providers: ${created} created, ${ids.size - created} already there, ${cleaned} cleaned`);
   return ids;
 }
 

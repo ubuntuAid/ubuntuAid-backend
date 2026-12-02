@@ -13,7 +13,8 @@
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry",
-    "migrate:v4": "node scripts/migrate-v4.js"
+    "migrate:v4": "node scripts/migrate-v4.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "@strapi/database": "5.65.0",
@@ -27,6 +28,10 @@
     "react-dom": "^18.0.0",
     "react-router-dom": "^6.30.3",
     "styled-components": "^6.0.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "minimatch@11.0.1": "^11.0.10"
   },
   "engines": {
     "node": ">=24 <27",

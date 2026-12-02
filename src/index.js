@@ -1,5 +1,7 @@
 'use strict';
 
+const { ensureProviderRole, ensurePartnerAdminRole, grant } = require('./roles');
+
 const LOCALES = [
   { code: 'en', name: 'English (en)' },
   { code: 'fr', name: 'French (fr)' },
@@ -25,11 +27,7 @@ async function ensurePublicPermissions(strapi) {
   const role = await strapi.db
     .query('plugin::users-permissions.role')
     .findOne({ where: { type: 'public' } });
-  const permissions = strapi.db.query('plugin::users-permissions.permission');
-  for (const action of PUBLIC_ACTIONS) {
-    const where = { action, role: role.id };
-    if (!(await permissions.findOne({ where }))) await permissions.create({ data: where });
-  }
+  await grant(strapi, role, PUBLIC_ACTIONS);
 }
 
 module.exports = {
@@ -38,5 +36,7 @@ module.exports = {
   async bootstrap({ strapi }) {
     await ensureLocales(strapi);
     await ensurePublicPermissions(strapi);
+    await ensureProviderRole(strapi);
+    await ensurePartnerAdminRole(strapi);
   },
 };
