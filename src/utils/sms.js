@@ -15,7 +15,7 @@ const REFERENCE_MESSAGES = {
   en: (code, url) => `UbuntuAid: your reference code is ${code}. Keep it. Check your request: ${url}`,
   fr: (code, url) => `UbuntuAid : votre code de référence est ${code}. Gardez-le. Suivez votre demande : ${url}`,
   sw: (code, url) => `UbuntuAid: nambari yako ya kumbukumbu ni ${code}. Itunze. Angalia ombi lako: ${url}`,
-  ar: (code, url) => `UbuntuAid: رمز طلبك هو ${code}. احتفظ به. تابع طلبك: ${url}`,
+  ar: (code, url) => `رمز طلبك في UbuntuAid هو ${code}. احتفظ به. تابع طلبك: ${url}`,
 };
 
 // Request shape taken from Africa's Talking's own Node SDK. Not yet tried
