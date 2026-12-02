@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_shared_location",
+  "info": {
+    "displayName": "Location"
+  },
+  "attributes": {
+    "district": {
+      "type": "string",
+      "required": true
+    },
+    "country": {
+      "type": "enumeration",
+      "enum": [
+        "UG",
+        "KE"
+      ],
+      "default": "UG"
+    }
+  }
+}

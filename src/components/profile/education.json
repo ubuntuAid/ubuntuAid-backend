@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_profile_education",
+  "info": {
+    "displayName": "Education"
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "organisation": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_help_status_change",
+  "info": {
+    "displayName": "Status Change"
+  },
+  "attributes": {
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "assigned",
+        "in_progress",
+        "referred",
+        "closed"
+      ],
+      "required": true
+    },
+    "changedAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "note": {
+      "type": "text",
+      "private": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_profile_honour",
+  "info": {
+    "displayName": "Honour"
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "organisation": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string"
+    }
+  }
+}

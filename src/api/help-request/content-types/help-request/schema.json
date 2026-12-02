@@ -1,0 +1,97 @@
+{
+  "kind": "collectionType",
+  "collectionName": "help_requests",
+  "info": {
+    "singularName": "help-request",
+    "pluralName": "help-requests",
+    "displayName": "Help Request"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "referenceCode": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "channel": {
+      "type": "enumeration",
+      "enum": [
+        "web",
+        "sms",
+        "ussd",
+        "voice"
+      ],
+      "required": true
+    },
+    "language": {
+      "type": "enumeration",
+      "enum": [
+        "en",
+        "fr",
+        "sw",
+        "ar"
+      ],
+      "required": true
+    },
+    "practiceArea": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::practice-area.practice-area"
+    },
+    "description": {
+      "type": "text",
+      "private": true
+    },
+    "contactPhone": {
+      "type": "string",
+      "private": true,
+      "required": true,
+      "regex": "^\\+[1-9]\\d{6,14}$"
+    },
+    "location": {
+      "type": "string",
+      "private": true
+    },
+    "consentGiven": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "consentAt": {
+      "type": "datetime"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "assigned",
+        "in_progress",
+        "referred",
+        "closed"
+      ],
+      "required": true,
+      "default": "new"
+    },
+    "assignedProvider": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::provider.provider"
+    },
+    "organisation": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organisation.organisation"
+    },
+    "statusHistory": {
+      "type": "component",
+      "component": "help.status-change",
+      "repeatable": true
+    },
+    "closedAt": {
+      "type": "datetime"
+    }
+  }
+}
