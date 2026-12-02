@@ -49,7 +49,12 @@ with a Blocked Contact entry.
 
 - `POST /api/provider-registrations`: a pending provider and its login (public).
 - `POST /api/help-request-status` `{ referenceCode, phoneLast4 }`: status only (public).
-- `GET /api/my/provider`: the signed-in provider's name and verification status.
+- `GET /api/my/account`: the signed-in person's role, and their application status or
+  organisation name.
+
+`WEB_PUBLIC_URL` is the web app address used in the reference-code SMS and in password
+reset links. Reset emails need a real email provider; the default `sendmail` rarely
+delivers.
 
 The web app sends the visitor's address with `WEB_PROXY_SECRET`; set the same value
 in both apps. Sign-in tokens last one hour.

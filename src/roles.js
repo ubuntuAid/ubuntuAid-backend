@@ -29,7 +29,7 @@ const SIGNED_IN_ACTIONS = [
   ...['user.me', 'auth.logout', 'auth.refresh', 'auth.changePassword'].map(
     (action) => `plugin::users-permissions.${action}`
   ),
-  'api::provider.my-provider.find',
+  'api::account.account.find',
   'api::help-request.my-help-request.find',
   'api::help-request.my-help-request.findOne',
 ];

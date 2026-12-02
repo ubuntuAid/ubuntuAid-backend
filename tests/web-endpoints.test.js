@@ -67,8 +67,11 @@ test('registering creates a pending, unlisted provider with its own login', asyn
   const session = await login('applicant@example.test');
   assert.equal(session.status, 200);
   const token = session.body.jwt;
-  const mine = await app.call('GET', '/api/my/provider', { token });
-  assert.deepEqual(mine.body.data, { name: 'Test Applicant', verificationStatus: 'pending' });
+  const mine = await app.call('GET', '/api/my/account', { token });
+  assert.deepEqual(mine.body.data, {
+    role: 'provider',
+    provider: { name: 'Test Applicant', verificationStatus: 'pending' },
+  });
   assert.equal((await app.call('GET', '/api/my/help-requests', { token })).status, 403);
 });
 
@@ -122,4 +125,42 @@ test('the status check needs the code and the last 4 digits, and returns status 
   // Guessing the digits is cut off, whatever address it comes from.
   for (let i = 0; i < 3; i += 1) await check('UA-7K3P', '1111');
   assert.equal((await check('UA-7K3P', '4321')).status, 429);
+});
+
+test('the account endpoint tells partners and other roles apart', async () => {
+  const organisation = await app.strapi
+    .documents('api::organisation.organisation')
+    .create({ data: { name: 'Test org' } });
+  const id = await app.rowId('api::organisation.organisation', organisation.documentId);
+  const partner = await app.user('partnerperson', 'partner', { organisation: id });
+  const lost = await app.user('noprofile', 'provider');
+  const other = await app.user('ordinary', 'authenticated');
+  const account = (user) => app.call('GET', '/api/my/account', { token: user?.jwt });
+
+  assert.deepEqual((await account(partner)).body.data, {
+    role: 'partner',
+    organisation: { name: 'Test org' },
+  });
+  assert.deepEqual((await account(lost)).body.data, { role: 'other' });
+  assert.equal((await account(other)).status, 403);
+  assert.ok([401, 403].includes((await account()).status));
+});
+
+test('a password reset email links to the web app', async () => {
+  const service = app.strapi.plugin('email').service('email');
+  const original = service.send;
+  let message;
+  service.send = async (options) => {
+    message = options;
+  };
+  try {
+    const response = await app.call('POST', '/api/auth/forgot-password', {
+      body: { email: 'applicant@example.test' },
+      headers: from(),
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    service.send = original;
+  }
+  assert.match(JSON.stringify(message), /localhost:3000\/reset-password\?code=/);
 });

@@ -11,6 +11,7 @@ const VERIFICATION = 'api::phone-verification.phone-verification';
 let app;
 let area;
 let lastCode;
+let lastMessage;
 let phones = 0;
 let addresses = 0;
 const originalLog = console.log;
@@ -22,7 +23,9 @@ before(async () => {
     .create({ data: { name: 'Test area', slug: 'test-area' } });
   console.log = (...args) => {
     const match = String(args[0]).match(/^\[dev SMS\] code for …\d{4}: (\d{6})$/);
+    const message = String(args[0]).match(/^\[dev SMS\] to …\d{4}: (.*)$/);
     if (match) lastCode = match[1];
+    else if (message) lastMessage = message[1];
     else originalLog(...args);
   };
 });
@@ -87,6 +90,9 @@ test('a confirmed phone creates one request and gets no private fields back', as
   assert.deepEqual(Object.keys(response.body.data).sort(), ['referenceCode', 'status']);
   assert.match(response.body.data.referenceCode, /^UA-[2-9A-HJKMNP-Z]{4}$/);
   assert.equal(response.body.data.status, 'new');
+  assert.ok(lastMessage.includes(response.body.data.referenceCode));
+  assert.ok(lastMessage.includes('http://localhost:3000/en/help/status'));
+  assert.equal(lastMessage.includes('fake case'), false);
 
   const record = await app.strapi.db.query(HELP).findOne({ where: { contactPhone: phone } });
   assert.equal(record.description, 'Hello there, a  fake case');

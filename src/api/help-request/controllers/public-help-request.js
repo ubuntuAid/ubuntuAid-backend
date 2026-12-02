@@ -7,6 +7,7 @@ const { fail, parseBody } = require('../../../utils/request');
 const { isBlocked } = require('../../../utils/blocklist');
 const { allow } = require('../../../utils/rate-limit');
 const { plainText } = require('../../../utils/text');
+const { sendReference } = require('../../../utils/sms');
 
 const UID = 'api::help-request.help-request';
 // No 0/O or 1/I/L: codes are read out and typed on basic phones.
@@ -81,6 +82,10 @@ module.exports = {
         phoneVerifiedAt: now,
       },
     });
+    // The request is saved either way, and the code is also shown on screen.
+    sendReference(phone, record.referenceCode, record.language).catch((error) =>
+      strapi.log.error(`Reference SMS not sent: ${error.message}`)
+    );
     ctx.set('Cache-Control', 'no-store');
     ctx.status = 201;
     ctx.body = { data: { referenceCode: record.referenceCode, status: record.status } };

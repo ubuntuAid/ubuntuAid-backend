@@ -1,6 +1,7 @@
 'use strict';
 
 const { maskPhone } = require('./phone');
+const { webUrl } = require('./web-url');
 
 // Translations were not checked by native speakers.
 const CODE_MESSAGES = {
@@ -8,6 +9,13 @@ const CODE_MESSAGES = {
   fr: (code) => `Votre code UbuntuAid est ${code}. Il est valable 10 minutes.`,
   sw: (code) => `Nambari yako ya UbuntuAid ni ${code}. Inatumika kwa dakika 10.`,
   ar: (code) => `رمز UbuntuAid الخاص بك هو ${code}. صالح لمدة 10 دقائق.`,
+};
+
+const REFERENCE_MESSAGES = {
+  en: (code, url) => `UbuntuAid: your reference code is ${code}. Keep it. Check your request: ${url}`,
+  fr: (code, url) => `UbuntuAid : votre code de référence est ${code}. Gardez-le. Suivez votre demande : ${url}`,
+  sw: (code, url) => `UbuntuAid: nambari yako ya kumbukumbu ni ${code}. Itunze. Angalia ombi lako: ${url}`,
+  ar: (code, url) => `UbuntuAid: رمز طلبك هو ${code}. احتفظ به. تابع طلبك: ${url}`,
 };
 
 // Request shape taken from Africa's Talking's own Node SDK. Not yet tried
@@ -30,14 +38,24 @@ async function africasTalking(to, message) {
   }
 }
 
-async function sendCode(phone, code, language) {
+/** Sends by the configured provider; locally, prints `devLine` in the console. */
+async function deliver(phone, message, devLine) {
   const provider = process.env.SMS_PROVIDER || 'console';
-  if (provider === 'africastalking') return africasTalking(phone, CODE_MESSAGES[language](code));
+  if (provider === 'africastalking') return africasTalking(phone, message);
   if (provider !== 'console' || process.env.NODE_ENV === 'production') {
     throw new Error('No SMS provider for this environment');
   }
   // Local development only: straight to the server console, not the log files.
-  console.log(`[dev SMS] code for ${maskPhone(phone)}: ${code}`);
+  console.log(devLine);
 }
 
-module.exports = { sendCode };
+const sendCode = (phone, code, language) =>
+  deliver(phone, CODE_MESSAGES[language](code), `[dev SMS] code for ${maskPhone(phone)}: ${code}`);
+
+async function sendReference(phone, referenceCode, language) {
+  const url = `${webUrl()}/${language}/help/status`;
+  const message = REFERENCE_MESSAGES[language](referenceCode, url);
+  await deliver(phone, message, `[dev SMS] to ${maskPhone(phone)}: ${message}`);
+}
+
+module.exports = { sendCode, sendReference };

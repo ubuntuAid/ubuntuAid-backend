@@ -8,6 +8,7 @@ const {
   grant,
 } = require('./roles');
 const { ensureAdminViews } = require('./admin-views');
+const { webUrl } = require('./utils/web-url');
 
 const LOCALES = [
   { code: 'en', name: 'English (en)' },
@@ -37,6 +38,16 @@ async function ensurePublicPermissions(strapi) {
   await grant(strapi, role, PUBLIC_ACTIONS);
 }
 
+/** Password reset emails link to the web app's page, not to Strapi. */
+async function ensurePasswordResetLink(strapi) {
+  const store = strapi.store({ type: 'plugin', name: 'users-permissions' });
+  const advanced = (await store.get({ key: 'advanced' })) ?? {};
+  const url = `${webUrl()}/reset-password`;
+  if (advanced.email_reset_password !== url) {
+    await store.set({ key: 'advanced', value: { ...advanced, email_reset_password: url } });
+  }
+}
+
 module.exports = {
   register() {},
 
@@ -48,6 +59,7 @@ module.exports = {
     await ensureAdminRoles(strapi);
     await restrictDefaultAdminRoles(strapi);
     await ensureAdminViews(strapi);
+    await ensurePasswordResetLink(strapi);
     // Providers from before verification existed start as pending.
     await strapi.db
       .query('api::provider.provider')

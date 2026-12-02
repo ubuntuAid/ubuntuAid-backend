@@ -13,6 +13,7 @@ const { parseArgs } = require('util');
 const Database = require('better-sqlite3');
 const { createStrapi, compileStrapi } = require('@strapi/strapi');
 const { practiceAreas, legacyAreas } = require('./seed-data');
+const { untouchedByPeople } = require('./migration-marker');
 
 const { values: args } = parseArgs({
   options: {
@@ -118,8 +119,13 @@ async function uploadPhoto(strapi, lawyerId) {
   return uploaded.id;
 }
 
-/** Fixes records made by earlier runs. Only touches demo records that need it. */
-async function cleanDemoProvider(documents, { documentId, isDemo, phone, bio }) {
+/** Fixes demo records made by earlier runs, unless a person has edited them. */
+async function cleanDemoProvider(strapi, documents, { documentId }) {
+  const record = await strapi.db
+    .query('api::provider.provider')
+    .findOne({ where: { documentId }, populate: ['updatedBy'] });
+  if (!untouchedByPeople(record)) return false;
+  const { isDemo, phone, bio } = record;
   if (!isDemo || (!phone && demoBio(bio) === bio)) return false;
   await documents.update({ documentId, data: { phone: null, bio: demoBio(bio) } });
   return true;
@@ -136,7 +142,7 @@ async function migrateProviders(strapi) {
     const existing = await documents.findFirst({ filters: { legacyId } });
     if (existing) {
       ids.set(lawyer.id, existing.documentId);
-      if (await cleanDemoProvider(documents, existing)) cleaned += 1;
+      if (await cleanDemoProvider(strapi, documents, existing)) cleaned += 1;
       continue;
     }
 
