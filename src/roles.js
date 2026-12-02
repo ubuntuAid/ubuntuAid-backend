@@ -29,6 +29,7 @@ const SIGNED_IN_ACTIONS = [
   ...['user.me', 'auth.logout', 'auth.refresh', 'auth.changePassword'].map(
     (action) => `plugin::users-permissions.${action}`
   ),
+  'api::provider.my-provider.find',
   'api::help-request.my-help-request.find',
   'api::help-request.my-help-request.findOne',
 ];
@@ -92,7 +93,7 @@ const ADMIN_ROLES = [
       [ORGANISATION]: ['read'],
     },
     except: {
-      [`${PROVIDER}:read`]: ['email', 'barNumber', 'verificationNotes', 'user', 'verifiedBy'],
+      [`${PROVIDER}:read`]: ['email', 'barNumber', 'verificationNotes', 'user', 'verifiedBy', 'consentToChecksAt'],
     },
   },
 ];

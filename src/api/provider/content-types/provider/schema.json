@@ -212,6 +212,15 @@
         }
       }
     },
+    "consentToChecksAt": {
+      "type": "datetime",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "isDemo": {
       "type": "boolean",
       "default": false,

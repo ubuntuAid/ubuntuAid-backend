@@ -4,6 +4,8 @@ module.exports = ({ env }) => ({
       jwtManagement: 'refresh',
       sessions: {
         httpOnly: true,
+        // The web app does not refresh tokens: people sign in again after an hour.
+        accessTokenLifespan: 60 * 60,
       },
     },
   },

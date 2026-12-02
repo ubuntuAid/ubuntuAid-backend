@@ -1,6 +1,7 @@
 module.exports = ({ env }) => [
   'strapi::logger',
   'strapi::errors',
+  'global::web-client-ip',
   {
     name: 'strapi::security',
     config: {

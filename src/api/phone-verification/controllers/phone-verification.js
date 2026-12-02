@@ -3,7 +3,7 @@
 const { randomInt, randomBytes, timingSafeEqual } = require('node:crypto');
 const { z } = require('zod');
 const { normalisePhone, hash, hashPhone } = require('../../../utils/phone');
-const { clientIp, fail, parseBody } = require('../../../utils/request');
+const { fail, parseBody } = require('../../../utils/request');
 const { isBlocked } = require('../../../utils/blocklist');
 const { allow } = require('../../../utils/rate-limit');
 const { sendCode } = require('../../../utils/sms');
@@ -25,7 +25,7 @@ module.exports = {
   async send(ctx) {
     const data = parseBody(ctx, sendSchema);
     if (!data) return;
-    const ip = clientIp(ctx);
+    const ip = ctx.request.ip;
     if (await isBlocked(strapi, { phone: data.phone, ip })) return fail(ctx, 403, 'not_accepted');
 
     const limits = strapi.config.get('abuse');
@@ -59,7 +59,7 @@ module.exports = {
   async confirm(ctx) {
     const data = parseBody(ctx, confirmSchema);
     if (!data) return;
-    if (!allow(`confirm-ip:${clientIp(ctx)}`, strapi.config.get('abuse').confirmsPerIp)) {
+    if (!allow(`confirm-ip:${ctx.request.ip}`, strapi.config.get('abuse').confirmsPerIp)) {
       return fail(ctx, 429, 'too_many');
     }
 

@@ -3,7 +3,7 @@
 const { randomInt } = require('node:crypto');
 const { z } = require('zod');
 const { normalisePhone, hash, hashPhone } = require('../../../utils/phone');
-const { clientIp, fail, parseBody } = require('../../../utils/request');
+const { fail, parseBody } = require('../../../utils/request');
 const { isBlocked } = require('../../../utils/blocklist');
 const { allow } = require('../../../utils/rate-limit');
 const { plainText } = require('../../../utils/text');
@@ -35,7 +35,7 @@ module.exports = {
   async create(ctx) {
     const data = parseBody(ctx, schema);
     if (!data) return;
-    const ip = clientIp(ctx);
+    const ip = ctx.request.ip;
     const { phone, verificationToken, practiceArea, ...fields } = data;
     if (await isBlocked(strapi, { phone, ip })) return fail(ctx, 403, 'not_accepted');
 

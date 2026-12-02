@@ -45,6 +45,15 @@ Locally the code is printed in the Strapi terminal. Limits are in `config/abuse.
 They are held in memory, so run a single instance. Block a number or address range
 with a Blocked Contact entry.
 
+## Other endpoints used by the web app
+
+- `POST /api/provider-registrations`: a pending provider and its login (public).
+- `POST /api/help-request-status` `{ referenceCode, phoneLast4 }`: status only (public).
+- `GET /api/my/provider`: the signed-in provider's name and verification status.
+
+The web app sends the visitor's address with `WEB_PROXY_SECRET`; set the same value
+in both apps. Sign-in tokens last one hour.
+
 ## Who can read help requests
 
 Signed-in users read them only at `GET /api/my/help-requests` (and `/:documentId`):
