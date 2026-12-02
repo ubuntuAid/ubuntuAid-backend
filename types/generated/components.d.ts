@@ -9,7 +9,15 @@ export interface HelpStatusChange extends Struct.ComponentSchema {
     changedAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
     note: Schema.Attribute.Text & Schema.Attribute.Private;
     status: Schema.Attribute.Enumeration<
-      ['new', 'assigned', 'in_progress', 'referred', 'closed']
+      [
+        'new',
+        'triaged',
+        'assigned',
+        'in_progress',
+        'referred',
+        'closed',
+        'rejected-as-abuse',
+      ]
     > &
       Schema.Attribute.Required;
   };

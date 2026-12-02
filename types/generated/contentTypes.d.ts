@@ -480,6 +480,43 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiBlockedContactBlockedContact
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'blocked_contacts';
+  info: {
+    displayName: 'Blocked Contact';
+    pluralName: 'blocked-contacts';
+    singularName: 'blocked-contact';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    blockedBy: Schema.Attribute.Relation<'manyToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    ipRange: Schema.Attribute.String & Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::blocked-contact.blocked-contact'
+    > &
+      Schema.Attribute.Private;
+    phone: Schema.Attribute.String & Schema.Attribute.Private;
+    phoneHash: Schema.Attribute.String & Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    reason: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private;
+    until: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiHelpRequestHelpRequest extends Struct.CollectionTypeSchema {
   collectionName: 'help_requests';
   info: {
@@ -491,6 +528,8 @@ export interface ApiHelpRequestHelpRequest extends Struct.CollectionTypeSchema {
     draftAndPublish: false;
   };
   attributes: {
+    assignedBy: Schema.Attribute.Relation<'manyToOne', 'admin::user'> &
+      Schema.Attribute.Private;
     assignedProvider: Schema.Attribute.Relation<
       'manyToOne',
       'api::provider.provider'
@@ -522,6 +561,10 @@ export interface ApiHelpRequestHelpRequest extends Struct.CollectionTypeSchema {
       'manyToOne',
       'api::organisation.organisation'
     >;
+    phoneVerified: Schema.Attribute.Boolean &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<false>;
+    phoneVerifiedAt: Schema.Attribute.DateTime;
     practiceArea: Schema.Attribute.Relation<
       'manyToOne',
       'api::practice-area.practice-area'
@@ -531,11 +574,22 @@ export interface ApiHelpRequestHelpRequest extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
     status: Schema.Attribute.Enumeration<
-      ['new', 'assigned', 'in_progress', 'referred', 'closed']
+      [
+        'new',
+        'triaged',
+        'assigned',
+        'in_progress',
+        'referred',
+        'closed',
+        'rejected-as-abuse',
+      ]
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'new'>;
     statusHistory: Schema.Attribute.Component<'help.status-change', true>;
+    triagedBy: Schema.Attribute.Relation<'manyToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    triageNotes: Schema.Attribute.Text & Schema.Attribute.Private;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -599,6 +653,7 @@ export interface ApiLegalGuideLegalGuide extends Struct.CollectionTypeSchema {
       'manyToOne',
       'api::provider.provider'
     > &
+      Schema.Attribute.Private &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: false;
@@ -677,6 +732,51 @@ export interface ApiOrganisationOrganisation
   };
 }
 
+export interface ApiPhoneVerificationPhoneVerification
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'phone_verifications';
+  info: {
+    displayName: 'Phone Verification';
+    pluralName: 'phone-verifications';
+    singularName: 'phone-verification';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    attempts: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<0>;
+    codeHash: Schema.Attribute.String & Schema.Attribute.Private;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    expiresAt: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::phone-verification.phone-verification'
+    > &
+      Schema.Attribute.Private;
+    phoneHash: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    tokenHash: Schema.Attribute.String & Schema.Attribute.Private;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiPracticeAreaPracticeArea
   extends Struct.CollectionTypeSchema {
   collectionName: 'practice_areas';
@@ -731,7 +831,7 @@ export interface ApiProviderProvider extends Struct.CollectionTypeSchema {
     singularName: 'provider';
   };
   options: {
-    draftAndPublish: true;
+    draftAndPublish: false;
   };
   pluginOptions: {
     i18n: {
@@ -867,6 +967,13 @@ export interface ApiProviderProvider extends Struct.CollectionTypeSchema {
         };
       }>;
     publishedAt: Schema.Attribute.DateTime;
+    registeredAt: Schema.Attribute.DateTime &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
     slug: Schema.Attribute.UID<'name'> &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
@@ -874,6 +981,14 @@ export interface ApiProviderProvider extends Struct.CollectionTypeSchema {
           localized: false;
         };
       }>;
+    source: Schema.Attribute.Enumeration<['self-registered', 'added-by-team']> &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }> &
+      Schema.Attribute.DefaultTo<'added-by-team'>;
     type: Schema.Attribute.Enumeration<
       ['lawyer', 'paralegal', 'organisation']
     > &
@@ -887,24 +1002,41 @@ export interface ApiProviderProvider extends Struct.CollectionTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    verified: Schema.Attribute.Boolean &
+    user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    > &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    verificationNotes: Schema.Attribute.Text &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: false;
+        };
+      }>;
+    verificationStatus: Schema.Attribute.Enumeration<
+      ['pending', 'verified', 'rejected', 'suspended']
+    > &
       Schema.Attribute.Required &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: false;
         };
       }> &
-      Schema.Attribute.DefaultTo<false>;
+      Schema.Attribute.DefaultTo<'pending'>;
     verifiedAt: Schema.Attribute.DateTime &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: false;
         };
       }>;
-    verifiedBy: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::organisation.organisation'
-    > &
+    verifiedBy: Schema.Attribute.Relation<'manyToOne', 'admin::user'> &
+      Schema.Attribute.Private &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: false;
@@ -1477,11 +1609,6 @@ export interface PluginUsersPermissionsUser
         minLength: 6;
       }>;
     provider: Schema.Attribute.String;
-    providerProfile: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::provider.provider'
-    > &
-      Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
     resetPasswordToken: Schema.Attribute.String & Schema.Attribute.Private;
     role: Schema.Attribute.Relation<
@@ -1512,9 +1639,11 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::blocked-contact.blocked-contact': ApiBlockedContactBlockedContact;
       'api::help-request.help-request': ApiHelpRequestHelpRequest;
       'api::legal-guide.legal-guide': ApiLegalGuideLegalGuide;
       'api::organisation.organisation': ApiOrganisationOrganisation;
+      'api::phone-verification.phone-verification': ApiPhoneVerificationPhoneVerification;
       'api::practice-area.practice-area': ApiPracticeAreaPracticeArea;
       'api::provider.provider': ApiProviderProvider;
       'api::review.review': ApiReviewReview;

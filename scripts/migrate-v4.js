@@ -122,7 +122,6 @@ async function uploadPhoto(strapi, lawyerId) {
 async function cleanDemoProvider(documents, { documentId, isDemo, phone, bio }) {
   if (!isDemo || (!phone && demoBio(bio) === bio)) return false;
   await documents.update({ documentId, data: { phone: null, bio: demoBio(bio) } });
-  await documents.publish({ documentId });
   return true;
 }
 
@@ -157,7 +156,8 @@ async function migrateProviders(strapi) {
       email: toEmail(lawyer.message),
       barNumber: text(lawyer.license),
       acceptsProBono: false,
-      verified: false,
+      verificationStatus: 'pending',
+      source: 'added-by-team',
       isDemo: true,
       legacyId,
       ...(photo && { photo }),
@@ -166,7 +166,7 @@ async function migrateProviders(strapi) {
       data[field] = section(lawyer.id, source);
     }
 
-    const document = await documents.create({ data, status: 'published' });
+    const document = await documents.create({ data });
     ids.set(lawyer.id, document.documentId);
     created += 1;
   }

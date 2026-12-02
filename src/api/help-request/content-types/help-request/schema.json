@@ -67,10 +67,12 @@
       "type": "enumeration",
       "enum": [
         "new",
+        "triaged",
         "assigned",
         "in_progress",
         "referred",
-        "closed"
+        "closed",
+        "rejected-as-abuse"
       ],
       "required": true,
       "default": "new"
@@ -92,6 +94,30 @@
     },
     "closedAt": {
       "type": "datetime"
+    },
+    "phoneVerified": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "phoneVerifiedAt": {
+      "type": "datetime"
+    },
+    "triagedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "admin::user",
+      "private": true
+    },
+    "assignedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "admin::user",
+      "private": true
+    },
+    "triageNotes": {
+      "type": "text",
+      "private": true
     }
   }
 }

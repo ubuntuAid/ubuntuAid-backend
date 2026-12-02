@@ -7,7 +7,7 @@
     "displayName": "Provider"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {
     "i18n": {
@@ -134,9 +134,15 @@
         }
       }
     },
-    "verified": {
-      "type": "boolean",
-      "default": false,
+    "verificationStatus": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "verified",
+        "rejected",
+        "suspended"
+      ],
+      "default": "pending",
       "required": true,
       "pluginOptions": {
         "i18n": {
@@ -147,7 +153,8 @@
     "verifiedBy": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::organisation.organisation",
+      "target": "admin::user",
+      "private": true,
       "pluginOptions": {
         "i18n": {
           "localized": false
@@ -156,6 +163,49 @@
     },
     "verifiedAt": {
       "type": "datetime",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "verificationNotes": {
+      "type": "text",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "registeredAt": {
+      "type": "datetime",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "self-registered",
+        "added-by-team"
+      ],
+      "default": "added-by-team",
+      "private": true,
       "pluginOptions": {
         "i18n": {
           "localized": false

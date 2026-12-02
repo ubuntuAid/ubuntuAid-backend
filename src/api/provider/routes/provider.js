@@ -2,8 +2,10 @@
 
 const { createCoreRouter } = require('@strapi/strapi').factories;
 
-const publishedOnly = { middlewares: ['global::published-only'] };
+const listedOnly = { middlewares: ['global::listed-providers'] };
 
+// Read only: providers are added and verified in the admin panel.
 module.exports = createCoreRouter('api::provider.provider', {
-  config: { find: publishedOnly, findOne: publishedOnly },
+  only: ['find', 'findOne'],
+  config: { find: listedOnly, findOne: listedOnly },
 });

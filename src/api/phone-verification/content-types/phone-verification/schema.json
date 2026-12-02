@@ -1,0 +1,44 @@
+{
+  "kind": "collectionType",
+  "collectionName": "phone_verifications",
+  "info": {
+    "singularName": "phone-verification",
+    "pluralName": "phone-verifications",
+    "displayName": "Phone Verification"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "phoneHash": {
+      "type": "string",
+      "required": true,
+      "private": true
+    },
+    "codeHash": {
+      "type": "string",
+      "private": true
+    },
+    "tokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "expiresAt": {
+      "type": "datetime",
+      "required": true
+    },
+    "attempts": {
+      "type": "integer",
+      "default": 0,
+      "required": true
+    }
+  }
+}

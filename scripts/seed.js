@@ -53,7 +53,6 @@ async function mergeLegacyAreas(strapi, areas) {
         documentId: provider.documentId,
         data: { practiceAreas: { disconnect: [documentId], connect: [areas[slug]] } },
       });
-      await providers.publish({ documentId: provider.documentId });
     }
 
     const uses = await Promise.all(

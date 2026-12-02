@@ -8,10 +8,12 @@
       "type": "enumeration",
       "enum": [
         "new",
+        "triaged",
         "assigned",
         "in_progress",
         "referred",
-        "closed"
+        "closed",
+        "rejected-as-abuse"
       ],
       "required": true
     },

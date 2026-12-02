@@ -23,16 +23,39 @@ npm run seed   # practice areas + 3 placeholder guides (en, fr, sw, ar), as draf
 
 The guides contain no legal advice. Do not publish them without legal review.
 
+## Provider verification
+
+Providers start as `pending`. Only the `UbuntuAid team` admin role (or a super
+admin) can change `verificationStatus`; choosing `verified` records who and when.
+The public API lists verified providers only. Demo profiles cannot be verified; set
+`SHOW_DEMO_PROVIDERS=true` to see them locally. Give team members the role in
+Settings -> Administration panel -> Users. Write due-diligence notes only: never
+upload identity documents.
+
+The admin menu has **New requests** and **Pending providers** links.
+
+## Asking for help (no account)
+
+1. `POST /api/phone-verifications` `{ "data": { "phone", "language" } }`
+2. `POST /api/phone-verifications/confirm` `{ "data": { "phone", "code" } }` returns a token
+3. `POST /api/help-requests` `{ "data": { "phone", "verificationToken", "language",
+   "practiceArea", "description", "location", "consentGiven": true } }`
+
+Locally the code is printed in the Strapi terminal. Limits are in `config/abuse.js`.
+They are held in memory, so run a single instance. Block a number or address range
+with a Blocked Contact entry.
+
 ## Who can read help requests
 
 Signed-in users read them only at `GET /api/my/help-requests` (and `/:documentId`):
 
-- role `Provider`: requests assigned to the user's `providerProfile`;
+- role `Provider`: requests assigned to the verified provider whose `user` they are;
 - role `Partner admin` (Users & Permissions): requests of the user's `organisation`,
   without contact details.
 
-A super admin sets the role and the link on each user in the admin panel. There are
-no core REST routes for help requests. Never add them or grant them to a role.
+The team links a login to a provider with the provider's `user` field. A super admin
+creates logins and sets their role and organisation. There are no core REST routes
+for help requests. Never add them or grant them to a role.
 
 ## Tests
 

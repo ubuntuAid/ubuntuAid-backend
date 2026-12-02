@@ -4,8 +4,9 @@
 //
 // Help requests are only reachable through the my-help-request controller, which
 // filters by the signed-in user's provider profile or organisation. Never grant a
-// core help-request action to any role: Strapi permissions cover every record.
-// Neither role can read reviews.
+// core help-request action to any API role: permissions cover every record.
+
+const { TEAM_ROLE } = require('./utils/admin-user');
 
 /** Users & Permissions role: provider accounts that sign in to the web app. */
 const PROVIDER_ROLE = {
@@ -32,27 +33,72 @@ const SIGNED_IN_ACTIONS = [
   'api::help-request.my-help-request.findOne',
 ];
 
-/** Admin panel role: NGO staff. */
-const PARTNER_ADMIN_ROLE = {
-  name: 'Partner admin',
-  code: 'ubuntuaid-partner-admin',
-  description: 'Verifies providers and manages legal guides. Permissions are reset at startup.',
-};
+const PROVIDER = 'api::provider.provider';
+const HELP_REQUEST = 'api::help-request.help-request';
+const REVIEW = 'api::review.review';
+const GUIDE = 'api::legal-guide.legal-guide';
+const AREA = 'api::practice-area.practice-area';
+const ORGANISATION = 'api::organisation.organisation';
+const BLOCKED = 'api::blocked-contact.blocked-contact';
+const USER = 'plugin::users-permissions.user';
 
-const explorer = (action) => `plugin::content-manager.explorer.${action}`;
+const MEDIA = ['plugin::upload.read', 'plugin::upload.assets.create'];
 
-const PARTNER_ADMIN_CONTENT = {
-  'api::legal-guide.legal-guide': ['read', 'create', 'update', 'delete', 'publish'],
-  // Publish is needed for a verification to reach the public version.
-  'api::provider.provider': ['read', 'update', 'publish'],
-  'api::practice-area.practice-area': ['read'],
-  'api::organisation.organisation': ['read'],
-};
+/**
+ * Admin panel roles. `content` lists actions per type. `only` and `except` narrow
+ * the fields of one action ("type:action"); components match by their first name.
+ */
+const ADMIN_ROLES = [
+  {
+    name: 'UbuntuAid team',
+    code: TEAM_ROLE,
+    description: 'Verifies providers, triages requests. Permissions are reset at startup.',
+    content: {
+      [PROVIDER]: ['read', 'create', 'update'],
+      // No create or delete: requests come from people, and are closed, not removed.
+      [HELP_REQUEST]: ['read', 'update'],
+      [REVIEW]: ['read', 'update'],
+      [GUIDE]: ['read', 'create', 'update', 'delete', 'publish'],
+      [AREA]: ['read'],
+      [ORGANISATION]: ['read'],
+      [BLOCKED]: ['read', 'create', 'update', 'delete'],
+      // To link a provider to their login.
+      [USER]: ['read'],
+    },
+    except: {
+      // Stamped by the lifecycle hooks.
+      [`${PROVIDER}:create`]: ['verifiedBy', 'verifiedAt', 'legacyId'],
+      [`${PROVIDER}:update`]: ['verifiedBy', 'verifiedAt', 'legacyId'],
+    },
+    only: {
+      [`${HELP_REQUEST}:update`]: [
+        'status',
+        'triageNotes',
+        'assignedProvider',
+        'organisation',
+        'practiceArea',
+      ],
+      [`${REVIEW}:update`]: ['moderation'],
+    },
+  },
+  {
+    name: 'Partner admin',
+    code: 'ubuntuaid-partner-admin',
+    description: 'Manages legal guides. Never verifies providers. Reset at startup.',
+    content: {
+      [GUIDE]: ['read', 'create', 'update', 'delete', 'publish'],
+      [PROVIDER]: ['read'],
+      [AREA]: ['read'],
+      [ORGANISATION]: ['read'],
+    },
+    except: {
+      [`${PROVIDER}:read`]: ['email', 'barNumber', 'verificationNotes', 'user', 'verifiedBy'],
+    },
+  },
+];
 
-// The only provider fields a partner can change.
-const PROVIDER_VERIFICATION_FIELDS = ['verified', 'verifiedBy', 'verifiedAt'];
-
-const PARTNER_ADMIN_MEDIA = ['plugin::upload.read', 'plugin::upload.assets.create'];
+// Strapi's built-in Editor and Author roles must never reach these.
+const SENSITIVE = [PROVIDER, HELP_REQUEST, REVIEW, BLOCKED, USER];
 
 async function ensureUserRoles(strapi) {
   const roles = strapi.db.query('plugin::users-permissions.role');
@@ -82,12 +128,8 @@ async function grant(strapi, role, actions) {
   }
 }
 
-async function ensurePartnerAdminRole(strapi) {
+async function ensureAdminRoles(strapi) {
   const roles = strapi.service('admin::role');
-  const role =
-    (await roles.findOne({ code: PARTNER_ADMIN_ROLE.code })) ??
-    (await roles.create(PARTNER_ADMIN_ROLE));
-
   const contentActions = strapi
     .service('admin::permission')
     .actionProvider.values()
@@ -95,21 +137,45 @@ async function ensurePartnerAdminRole(strapi) {
   const available = strapi.service('admin::content-type').getPermissionsWithNestedFields(contentActions);
   const locales = (await strapi.plugin('i18n').service('locales').find()).map((l) => l.code);
 
-  const permissions = Object.entries(PARTNER_ADMIN_CONTENT).flatMap(([subject, actions]) =>
-    actions.map((name) => {
-      const action = explorer(name);
-      const found = available.find((p) => p.action === action && p.subject === subject);
-      const properties = { ...found?.properties };
-      if (subject === 'api::provider.provider' && name === 'update') {
-        properties.fields = PROVIDER_VERIFICATION_FIELDS;
-      }
-      if (strapi.contentTypes[subject].pluginOptions?.i18n?.localized) properties.locales = locales;
-      return { action, subject, properties, conditions: [] };
-    })
-  );
-  permissions.push(...PARTNER_ADMIN_MEDIA.map((action) => ({ action, subject: null })));
+  for (const { content, only = {}, except = {}, ...definition } of ADMIN_ROLES) {
+    const role =
+      (await roles.findOne({ code: definition.code })) ?? (await roles.create(definition));
 
-  await roles.assignPermissions(role.id, permissions);
+    const permissions = Object.entries(content).flatMap(([subject, actions]) =>
+      actions.map((name) => {
+        const action = `plugin::content-manager.explorer.${name}`;
+        const found = available.find((p) => p.action === action && p.subject === subject);
+        const properties = { ...found?.properties };
+        const key = `${subject}:${name}`;
+        if (properties.fields) {
+          const matches = (list, field) => list.includes(field.split('.')[0]);
+          if (only[key]) properties.fields = properties.fields.filter((f) => matches(only[key], f));
+          if (except[key]) properties.fields = properties.fields.filter((f) => !matches(except[key], f));
+        }
+        if (strapi.contentTypes[subject].pluginOptions?.i18n?.localized) properties.locales = locales;
+        return { action, subject, properties, conditions: [] };
+      })
+    );
+    permissions.push(...MEDIA.map((action) => ({ action, subject: null })));
+    await roles.assignPermissions(role.id, permissions);
+  }
 }
 
-module.exports = { ensureUserRoles, ensurePartnerAdminRole, revokeCoreHelpRequestAccess, grant };
+async function restrictDefaultAdminRoles(strapi) {
+  const permissions = strapi.db.query('admin::permission');
+  const granted = await permissions.findMany({
+    where: {
+      subject: { $in: SENSITIVE },
+      role: { code: { $in: ['strapi-editor', 'strapi-author'] } },
+    },
+  });
+  for (const { id } of granted) await permissions.delete({ where: { id } });
+}
+
+module.exports = {
+  ensureUserRoles,
+  ensureAdminRoles,
+  restrictDefaultAdminRoles,
+  revokeCoreHelpRequestAccess,
+  grant,
+};

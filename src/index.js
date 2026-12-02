@@ -2,10 +2,12 @@
 
 const {
   ensureUserRoles,
-  ensurePartnerAdminRole,
+  ensureAdminRoles,
+  restrictDefaultAdminRoles,
   revokeCoreHelpRequestAccess,
   grant,
 } = require('./roles');
+const { ensureAdminViews } = require('./admin-views');
 
 const LOCALES = [
   { code: 'en', name: 'English (en)' },
@@ -43,6 +45,12 @@ module.exports = {
     await ensurePublicPermissions(strapi);
     await ensureUserRoles(strapi);
     await revokeCoreHelpRequestAccess(strapi);
-    await ensurePartnerAdminRole(strapi);
+    await ensureAdminRoles(strapi);
+    await restrictDefaultAdminRoles(strapi);
+    await ensureAdminViews(strapi);
+    // Providers from before verification existed start as pending.
+    await strapi.db
+      .query('api::provider.provider')
+      .updateMany({ where: { verificationStatus: null }, data: { verificationStatus: 'pending' } });
   },
 };
