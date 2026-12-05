@@ -50,7 +50,7 @@ const login = (identifier, headers = from()) =>
   });
 
 test('registering creates a pending, unlisted provider with its own login', async () => {
-  const response = await register(application('applicant@example.test'));
+  const response = await register(application('applicant@example.test', { acceptsProBono: true }));
   assert.equal(response.status, 202);
   assert.deepEqual(response.body.data, { received: true });
 
@@ -61,6 +61,7 @@ test('registering creates a pending, unlisted provider with its own login', asyn
   assert.equal(record.source, 'self-registered');
   assert.equal(record.bio, 'Fake bio');
   assert.ok(record.consentToChecksAt);
+  assert.equal(record.acceptsProBono, true);
   assert.equal(record.user.email, 'applicant@example.test');
   assert.deepEqual((await app.call('GET', '/api/providers')).body.data, []);
 

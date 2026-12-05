@@ -93,7 +93,7 @@ const ADMIN_ROLES = [
       [ORGANISATION]: ['read'],
     },
     except: {
-      [`${PROVIDER}:read`]: ['email', 'barNumber', 'verificationNotes', 'user', 'verifiedBy', 'consentToChecksAt'],
+      [`${PROVIDER}:read`]: ['phone', 'email', 'barNumber', 'verificationNotes', 'user', 'verifiedBy', 'consentToChecksAt'],
     },
   },
 ];

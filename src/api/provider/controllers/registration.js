@@ -24,6 +24,7 @@ const schema = z.strictObject({
   bio: text(0, 600).optional(),
   // bcrypt reads only the first 72 bytes.
   password: z.string().min(10).refine((value) => Buffer.byteLength(value) <= 72),
+  acceptsProBono: z.boolean().optional(),
   consentToChecks: z.literal(true),
 });
 

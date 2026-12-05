@@ -17,7 +17,7 @@ before(async () => {
   app = await start('verification');
   team = await app.admin('ubuntuaid-team');
   partner = await app.admin('ubuntuaid-partner-admin');
-  providers.verified = await app.provider('verified', { verifiedBy: team.id });
+  providers.verified = await app.provider('verified', { verifiedBy: team.id, phone: '+256700000009' });
   for (const status of ['pending', 'rejected', 'suspended']) {
     providers[status] = await app.provider(status, { verificationStatus: status });
   }
@@ -43,6 +43,8 @@ test('only verified providers are public', async () => {
   for (const token of [undefined, apiToken.accessKey]) {
     const all = await app.call('GET', '/api/providers', { token });
     assert.deepEqual(all.body.data.map((p) => p.slug), ['verified']);
+    // Contact details are for the team: visitors go through a help request.
+    for (const field of ['phone', 'email']) assert.ok(!(field in all.body.data[0]), field);
     for (const key of ['pending', 'rejected', 'suspended', 'demo']) {
       const { documentId } = providers[key];
       assert.equal((await app.call('GET', `/api/providers/${documentId}`, { token })).status, 404, key);

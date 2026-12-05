@@ -947,6 +947,7 @@ export interface ApiProviderProvider extends Struct.CollectionTypeSchema {
         };
       }>;
     phone: Schema.Attribute.String &
+      Schema.Attribute.Private &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: false;
