@@ -590,6 +590,11 @@ export interface ApiHelpRequestHelpRequest extends Struct.CollectionTypeSchema {
     triagedBy: Schema.Attribute.Relation<'manyToOne', 'admin::user'> &
       Schema.Attribute.Private;
     triageNotes: Schema.Attribute.Text & Schema.Attribute.Private;
+    providerNotes: Schema.Attribute.Text &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 2000;
+      }>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

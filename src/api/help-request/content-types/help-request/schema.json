@@ -118,6 +118,11 @@
     "triageNotes": {
       "type": "text",
       "private": true
+    },
+    "providerNotes": {
+      "type": "text",
+      "private": true,
+      "maxLength": 2000
     }
   }
 }

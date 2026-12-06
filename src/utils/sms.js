@@ -18,6 +18,28 @@ const REFERENCE_MESSAGES = {
   ar: (code, url) => `رمز طلبك في UbuntuAid هو ${code}. احتفظ به. تابع طلبك: ${url}`,
 };
 
+// Also not checked by native speakers. No case details: SMS is not private.
+const STATUS_MESSAGES = {
+  in_progress: {
+    en: (code, url) => `UbuntuAid: a lawyer is now working on your request ${code}. Check it: ${url}`,
+    fr: (code, url) => `UbuntuAid : un avocat s'occupe maintenant de votre demande ${code}. Suivez-la : ${url}`,
+    sw: (code, url) => `UbuntuAid: wakili sasa anashughulikia ombi lako ${code}. Liangalie: ${url}`,
+    ar: (code, url) => `UbuntuAid: يعمل محامٍ الآن على طلبك ${code}. تابعه: ${url}`,
+  },
+  referred: {
+    en: (code, url) => `UbuntuAid: your request ${code} was referred to another organisation. Check it: ${url}`,
+    fr: (code, url) => `UbuntuAid : votre demande ${code} a été transmise à une autre organisation. Suivez-la : ${url}`,
+    sw: (code, url) => `UbuntuAid: ombi lako ${code} limepelekwa kwa shirika lingine. Liangalie: ${url}`,
+    ar: (code, url) => `UbuntuAid: تمت إحالة طلبك ${code} إلى منظمة أخرى. تابعه: ${url}`,
+  },
+  closed: {
+    en: (code, url) => `UbuntuAid: your request ${code} is now closed. Details: ${url}`,
+    fr: (code, url) => `UbuntuAid : votre demande ${code} est maintenant clôturée. Détails : ${url}`,
+    sw: (code, url) => `UbuntuAid: ombi lako ${code} limefungwa. Maelezo: ${url}`,
+    ar: (code, url) => `UbuntuAid: تم إغلاق طلبك ${code}. التفاصيل: ${url}`,
+  },
+};
+
 // Request shape taken from Africa's Talking's own Node SDK. Not yet tried
 // against their sandbox.
 async function africasTalking(to, message) {
@@ -58,4 +80,11 @@ async function sendReference(phone, referenceCode, language) {
   await deliver(phone, message, `[dev SMS] to ${maskPhone(phone)}: ${message}`);
 }
 
-module.exports = { sendCode, sendReference };
+async function sendStatusUpdate(phone, referenceCode, status, language) {
+  const build = STATUS_MESSAGES[status]?.[language];
+  if (!build) return;
+  const message = build(referenceCode, `${webUrl()}/${language}/help/status`);
+  await deliver(phone, message, `[dev SMS] to ${maskPhone(phone)}: ${message}`);
+}
+
+module.exports = { sendCode, sendReference, sendStatusUpdate };

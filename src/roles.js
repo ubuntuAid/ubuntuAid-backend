@@ -32,6 +32,7 @@ const SIGNED_IN_ACTIONS = [
   'api::account.account.find',
   'api::help-request.my-help-request.find',
   'api::help-request.my-help-request.findOne',
+  'api::help-request.my-help-request.update',
 ];
 
 const PROVIDER = 'api::provider.provider';

@@ -1,0 +1,6 @@
+{
+  "name": "team",
+  "version": "0.0.0",
+  "private": true,
+  "strapi": { "name": "team", "displayName": "Team", "kind": "plugin" }
+}

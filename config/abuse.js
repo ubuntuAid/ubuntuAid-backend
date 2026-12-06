@@ -12,5 +12,6 @@ module.exports = ({ env }) => ({
   statusPerIp: { max: env.int('LIMIT_STATUS_PER_IP_HOUR', 30), windowMs: HOUR },
   // Four digits are guessable without this.
   statusPerCode: { max: env.int('LIMIT_STATUS_PER_CODE_HOUR', 5), windowMs: HOUR },
+  updatesPerProvider: { max: env.int('LIMIT_UPDATES_PER_PROVIDER_HOUR', 60), windowMs: HOUR },
   requestsPerIp: { max: env.int('LIMIT_REQUESTS_PER_IP_DAY', 30), windowMs: 24 * HOUR },
 });
