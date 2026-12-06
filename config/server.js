@@ -3,6 +3,9 @@ const cronTasks = require('./cron-tasks');
 module.exports = ({ env }) => ({
   host: env('HOST', '0.0.0.0'),
   port: env.int('PORT', 1337),
+  // Public address of this server (used in admin links and password reset). Render also
+  // provides RENDER_EXTERNAL_URL. Empty on a laptop.
+  url: env('PUBLIC_URL', env('RENDER_EXTERNAL_URL', '')),
   app: {
     keys: env.array('APP_KEYS'),
   },
