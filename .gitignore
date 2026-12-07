@@ -65,7 +65,7 @@ $RECYCLE.BIN/
 # Logs and databases
 ############################
 
-# .tmp
+.tmp
 *.log
 *.sql
 *.sqlite
@@ -80,8 +80,10 @@ $RECYCLE.BIN/
 ssl
 .idea
 nbproject
-# public/uploads/*
+public/uploads/*
 !public/uploads/.gitkeep
+.tsbuildinfo
+.eslintcache
 
 ############################
 # Node.js
@@ -94,6 +96,20 @@ logs
 results
 node_modules
 .node_history
+
+############################
+# Package managers
+############################
+
+.yarn/*
+!.yarn/cache
+!.yarn/unplugged
+!.yarn/patches
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+yarn-error.log
 
 ############################
 # Tests
@@ -112,7 +128,4 @@ exports
 dist
 build
 .strapi-updater.json
-
-
-# path: ./.gitignore
-package-lock.json
+.strapi-cloud.json

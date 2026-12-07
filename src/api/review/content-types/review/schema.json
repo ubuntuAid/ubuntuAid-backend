@@ -4,18 +4,17 @@
   "info": {
     "singularName": "review",
     "pluralName": "reviews",
-    "displayName": "review",
-    "description": ""
+    "displayName": "Review"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
-    "title": {
-      "type": "string",
-      "required": true,
-      "unique": true
+    "provider": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::provider.provider"
     },
     "rating": {
       "type": "integer",
@@ -23,37 +22,31 @@
       "min": 1,
       "max": 5
     },
-    "consultation": {
-      "type": "boolean",
-      "required": true
-    },
-    "recommend": {
-      "type": "boolean",
-      "required": true
-    },
-    "posting": {
-      "type": "boolean",
-      "required": true
-    },
-    "firstName": {
-      "type": "string",
-      "required": false,
-      "regex": "^[A-Za-zÀ-ÖØ-öø-ÿ]+$"
-    },
-    "email": {
-      "type": "email",
-      "default": "example@example.com",
-      "required": false
-    },
-    "reviewbody": {
+    "body": {
       "type": "text",
       "required": true
     },
-    "lawyer": {
-      "type": "relation",
-      "relation": "manyToOne",
-      "target": "api::lawyer.lawyer",
-      "inversedBy": "reviews"
+    "displayName": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email",
+      "private": true
+    },
+    "moderation": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "required": true,
+      "default": "pending"
+    },
+    "legacyId": {
+      "type": "string",
+      "private": true,
+      "configurable": false
     }
   }
 }

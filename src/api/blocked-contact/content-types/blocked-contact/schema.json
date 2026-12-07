@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "blocked_contacts",
+  "info": {
+    "singularName": "blocked-contact",
+    "pluralName": "blocked-contacts",
+    "displayName": "Blocked Contact"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "phone": {
+      "type": "string",
+      "private": true
+    },
+    "phoneHash": {
+      "type": "string",
+      "private": true
+    },
+    "ipRange": {
+      "type": "string",
+      "private": true
+    },
+    "reason": {
+      "type": "string",
+      "required": true,
+      "private": true
+    },
+    "blockedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "admin::user",
+      "private": true
+    },
+    "until": {
+      "type": "datetime"
+    }
+  }
+}

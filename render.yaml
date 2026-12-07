@@ -1,0 +1,81 @@
+# Render Blueprint for the UbuntuAid Strapi 5 backend (staging first).
+# No secret values belong in this file: `sync: false` makes Render ask for them in the
+# dashboard when the Blueprint is created; `generateValue` makes Render create them.
+# Database: an external managed Postgres (Neon or Supabase) via DATABASE_URL, not a Render database.
+services:
+  - type: web
+    name: ubuntuaid-backend-staging
+    runtime: node
+    # `free` has 512 MB and sleeps when idle; the admin build may run out of memory there.
+    # Move to a paid plan (e.g. 1c-2g) if the build fails; that needs the team's approval.
+    plan: free
+    region: frankfurt
+    branch: strapi5
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /_health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: IS_PROXIED
+        value: "true"
+      - key: MAX_IPS_COUNT
+        value: "1"
+      - key: DATABASE_CLIENT
+        value: postgres
+      - key: DATABASE_SSL
+        value: "true"
+      - key: SMS_PROVIDER
+        value: africastalking
+
+      # Created by Render once and kept on later deploys.
+      - key: API_TOKEN_SALT
+        generateValue: true
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: TRANSFER_TOKEN_SALT
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      # Changing this forgets phone confirmations and the blocklist.
+      - key: PHONE_HASH_SECRET
+        generateValue: true
+
+      # Asked for in the dashboard on creation.
+      - key: APP_KEYS # four random keys, comma separated
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS # the web app's URL(s), comma separated
+        sync: false
+      - key: WEB_PUBLIC_URL # the web app's public URL
+        sync: false
+      - key: WEB_PROXY_SECRET # must equal the same value in the web app
+        sync: false
+      - key: CLOUDINARY_NAME
+        sync: false
+      - key: CLOUDINARY_KEY
+        sync: false
+      - key: CLOUDINARY_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: AT_USERNAME # "sandbox" until Africa's Talking is tested
+        sync: false
+      - key: AT_API_KEY
+        sync: false
+      - key: AT_SHORTCODE
+        sync: false
